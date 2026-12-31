@@ -1,0 +1,5 @@
+@@FIND
+if (global.hp > 0)
+@@REPLACE
+if (global.hp > 0 && other.state != 90 && other.state != 99)
+@@END

@@ -1,0 +1,3 @@
+# every "collides with A" event also becomes "collides with B", running the same code.
+# A mod\src file for the B event wins over the mirrored one.
+o_player => o_coop_p2

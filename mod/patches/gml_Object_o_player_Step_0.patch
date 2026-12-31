@@ -1,0 +1,5 @@
+@@FIND
+global.hp = hp;
+@@REPLACE
+global.hp = coop_team_hp(hp);
+@@END

@@ -1,0 +1,4 @@
+@@APPEND
+// Co-op mod: who swung this sword (player 1 unless player 2 changes it)
+coop_owner = o_player.id;
+@@END

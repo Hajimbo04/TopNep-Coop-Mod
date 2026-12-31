@@ -1,0 +1,14 @@
+@@FIND
+state = UnknownEnum.Value_98;
+            global.time_mod = 0.5;
+@@REPLACE
+if (coop_p1_can_go_down())
+            {
+                coop_p1_down();
+            }
+            else
+            {
+                state = 98;
+                global.time_mod = 0.5;
+            }
+@@END

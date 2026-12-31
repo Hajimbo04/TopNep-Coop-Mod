@@ -1,0 +1,2 @@
+# new objects: name parent sprite
+o_coop_p2 o_entity s_neptune_A_center

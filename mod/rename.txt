@@ -1,0 +1,5 @@
+# replaced in every game script that contains it: old => new
+steam_set_achievement( => coop_set_achievement(
+steam_set_stat_int( => coop_set_stat_int(
+steam_upload_score_ext( => coop_upload_score(
+global.game_topscore = global.game_score => global.game_topscore = coop_topscore()

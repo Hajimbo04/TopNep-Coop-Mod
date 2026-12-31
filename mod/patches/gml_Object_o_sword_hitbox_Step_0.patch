@@ -1,0 +1,5 @@
+@@FINDALL
+o_player.
+@@REPLACE
+coop_owner.
+@@END

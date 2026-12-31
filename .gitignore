@@ -1,0 +1,28 @@
+# Ignore everything, then allow only what we wrote ourselves.
+# This keeps game files and decompiled code out of the repo by default.
+*
+
+!.gitignore
+!.gitattributes
+!README.md
+!LICENSE
+!build.bat
+
+!.github/
+!.github/**
+
+!mod/
+!mod/VERSION
+!mod/objects.txt
+!mod/rename.txt
+!mod/mirror.txt
+!mod/src/
+!mod/src/*.gml
+!mod/patches/
+!mod/patches/*.patch
+!mod/tools/
+!mod/tools/Build.cs
+!mod/tools/build.ps1
+
+# local project notes
+docs/

@@ -1,0 +1,8 @@
+@@FIND
+o_trick.state = 51;
+@@REPLACE
+if (other.state <= 80)
+{
+    o_trick.state = 51;
+}
+@@END

@@ -1,0 +1,26 @@
+@@FIND
+var _by = _ay + 3;
+@@REPLACE
+coop_draw_p2_hud(_vx, _vy2);
+        var _by = _ay + 3;
+@@END
+@@FIND
+if (global.hp <= 0)
+@@REPLACE
+if (o_player.hp <= 0)
+@@END
+@@FIND
+else if (global.hp <= 4)
+@@REPLACE
+else if (o_player.hp <= 4)
+@@END
+@@FIND
+((_pos + 1) <= global.hp)
+@@REPLACE
+((_pos + 1) <= o_player.hp)
+@@END
+@@FIND
+(_pos <= global.hp)
+@@REPLACE
+(_pos <= o_player.hp)
+@@END
