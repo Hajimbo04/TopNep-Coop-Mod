@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a crash, gameplay bug, or UI issue in the Co-op Mod
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please fill in the details below so I can reproduce and fix it.
+  - type: input
+    id: version
+    attributes:
+      label: Mod Version
+      description: Which version are you using? It is shown on the title screen.
+      placeholder: v1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Game Mode
+      options:
+        - Co-op, Normal (death revive)
+        - Co-op, Normal (death shared)
+        - Co-op, Hard
+        - Co-op off
+    validations:
+      required: true
+  - type: input
+    id: characters
+    attributes:
+      label: Characters
+      description: Which character was each player using?
+      placeholder: "P1: Neptune, P2: Ram"
+  - type: input
+    id: controllers
+    attributes:
+      label: Input Setup
+      description: What controllers / keyboard were Player 1 and Player 2 using?
+      placeholder: "P1: Xbox Controller (Gamepad 1), P2: Xbox Controller (Gamepad 2)"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: What happened right before the bug or crash?
+      placeholder: |
+        1. Start a Normal run with co-op on
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Error message or screenshot (optional)
+      description: If the game showed an error popup, paste the text. Screenshots or clips of the bug are welcome too.
