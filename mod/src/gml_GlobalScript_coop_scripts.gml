@@ -42,6 +42,82 @@ function coop_topscore()
     return global.game_score;
 }
 
+// Co-op is chosen on the title screen and starts off.
+function coop_enabled()
+{
+    if (!variable_global_exists("coop_on"))
+    {
+        global.coop_on = 0;
+    }
+    return global.coop_on;
+}
+
+// Title screen, Normal / Hard page: the co-op rows under the two difficulties.
+// Runs in game_title every step, before it reads the buttons.
+function coop_menu_text(_key, _text)
+{
+    ds_map_set(global.text_system, _key, [_text, _text]);
+}
+
+function coop_menu_rows(_difficulties)
+{
+    var _first = array_length(_difficulties);
+    if (uncontrolable_time <= 0 && global.is_select_pressed && game_over_select_pos >= _first)
+    {
+        if (game_over_select_pos == _first)
+        {
+            global.coop_on = !coop_enabled();
+        }
+        else
+        {
+            global.coop_death_shared = !coop_shared_death();
+        }
+        global.is_select_pressed = 0;
+        audio_play_sound(47, 90, 0);
+    }
+    var _rows = [];
+    array_copy(_rows, 0, _difficulties, 0, _first);
+    coop_menu_text("coop_row", coop_enabled() ? "co-op: on" : "co-op: off");
+    array_push(_rows, "coop_row");
+    if (coop_enabled())
+    {
+        // Hard always shares life, so show that while the cursor is on it
+        var _shared = coop_shared_death() || game_over_select_pos == 1;
+        coop_menu_text("coop_death_row", _shared ? "death: shared" : "death: revive");
+        array_push(_rows, "coop_death_row");
+    }
+    return _rows;
+}
+
+// Which description the box under the menu shows.
+function coop_menu_desc_key()
+{
+    var _first = select_num_game;
+    if (game_over_select_pos == 1 && coop_enabled())
+    {
+        coop_menu_text("coop_desc", "No continues. Players\nshare one life bar.");
+        return "coop_desc";
+    }
+    if (game_over_select_pos < _first)
+    {
+        return difficulty_descr[game_over_select_pos];
+    }
+    if (game_over_select_pos == _first)
+    {
+        var _text = "A 2nd player joins\nwith a 2nd controller.";
+        if (coop_enabled() && coop_p2_pad() < 0)
+        {
+            _text = "Connect a 2nd\ncontroller.";
+        }
+        coop_menu_text("coop_desc", _text);
+    }
+    else
+    {
+        coop_menu_text("coop_desc", coop_shared_death() ? "Normal: one life bar.\nHard always shares it." : "Normal: back after 5s.\nHard always shares life.");
+    }
+    return "coop_desc";
+}
+
 // The controller player 2 uses: the first connected pad that player 1 is not using.
 function coop_p2_pad()
 {

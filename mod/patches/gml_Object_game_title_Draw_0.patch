@@ -1,0 +1,43 @@
+@@FIND
+txt = txt_game;
+@@REPLACE
+txt = coop_menu_rows(txt_game);
+@@END
+@@FIND
+select_num = select_num_game;
+@@REPLACE
+select_num = array_length(txt);
+@@END
+@@FIND
+_oy = _vyc + 7;
+@@REPLACE
+_oy = _vyc - 7;
+@@END
+@@FIND
+_ay += 11;
+        }
+        else
+        {
+            _ay += 14;
+@@REPLACE
+_ay += 11;
+        }
+        else
+        {
+            _ay += ((choices_state == 1) ? 12 : 14);
+@@END
+@@FIND
+if (game_over_select_pos <= 1)
+@@REPLACE
+if (game_over_select_pos < select_num)
+@@END
+@@FIND
+array_get(difficulty_descr, game_over_select_pos)
+@@REPLACE
+coop_menu_desc_key()
+@@END
+@@FIND
+var _my = 60;
+@@REPLACE
+var _my = 68;
+@@END
