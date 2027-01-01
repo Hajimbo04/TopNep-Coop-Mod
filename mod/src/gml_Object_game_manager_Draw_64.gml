@@ -7,6 +7,6 @@ if (room == rm_title && variable_global_exists("fo_topnepfont_white"))
     draw_set_valign(0);
     draw_set_color(16777215);
     draw_set_alpha(1);
-    draw_text_transformed(display_get_gui_width() - (3 * _s), 3 * _s, "coop mod {{VERSION}}", _s, _s, 0);
+    draw_text_transformed(display_get_gui_width() - (3 * _s), 3 * _s, "coop mod {{VERSION}}", _s * 0.5, _s * 0.5, 0);
     draw_set_halign(0);
 }

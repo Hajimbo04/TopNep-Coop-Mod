@@ -1,0 +1,7 @@
+@@FIND
+event_inherited();
+@@REPLACE
+var _keep = coop_skin_begin(1);
+event_inherited();
+coop_skin_end(_keep);
+@@END

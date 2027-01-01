@@ -1,4 +1,6 @@
+var _keep = coop_skin_begin(2);
 event_inherited();
+coop_skin_end(_keep);
 if (state == 80)
 {
     draw_sprite_ext(s_player_paralysis, stun_frame, x, y, image_xscale, image_yscale, 0, 16777215, 1);
@@ -7,12 +9,4 @@ if (state == 80)
     {
         stun_frame = 0;
     }
-}
-if (variable_global_exists("fo_topnepfont_white"))
-{
-    draw_set_font(global.fo_topnepfont_white);
-    draw_set_halign(1);
-    draw_set_valign(1);
-    draw_set_color(16777215);
-    draw_text(x, y - (sprite_height / 2) - 4, "2p");
 }

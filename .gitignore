@@ -1,5 +1,3 @@
-# Ignore everything, then allow only what we wrote ourselves.
-# This keeps game files and decompiled code out of the repo by default.
 *
 
 !.gitignore
@@ -26,3 +24,4 @@
 
 # local project notes
 docs/
+

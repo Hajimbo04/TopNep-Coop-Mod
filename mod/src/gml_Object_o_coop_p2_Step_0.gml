@@ -59,7 +59,7 @@ if (state == 10)
         _shot.xx = xx;
         _shot.yy = yy + 20;
         _shot.zz = zz;
-        _shot.image_blend = image_blend;
+        coop_skin_shot(_shot, 2);
         shoot_cooldown = 12;
         global.is_shoot = 1;
         // wingmates fire along with their player

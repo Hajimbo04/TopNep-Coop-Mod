@@ -7,7 +7,6 @@ movable_zone_height = global.level_zone_height;
 xx = clamp(o_player.xx + 120, -movable_zone_width, movable_zone_width);
 yy = o_player.yy;
 zz = global.zz_scale_point;
-image_blend = make_colour_rgb(150, 255, 170);
 create_entity_shadow(s_player_shadow);
 state = 10;            // 10 = normal, 20 = slashing, 80 = stunned, 99 = down
 hp_max = global.hp_max;

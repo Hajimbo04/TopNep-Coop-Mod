@@ -67,13 +67,43 @@ function coop_menu_rows(_difficulties)
         if (game_over_select_pos == _first)
         {
             global.coop_on = !coop_enabled();
+            audio_play_sound(47, 90, 0);
+        }
+        else if (game_over_select_pos == _first + 1)
+        {
+            global.coop_death_shared = !coop_shared_death();
+            audio_play_sound(47, 90, 0);
         }
         else
         {
-            global.coop_death_shared = !coop_shared_death();
+            coop_char_cycle(game_over_select_pos - _first - 1, 1);
         }
         global.is_select_pressed = 0;
-        audio_play_sound(47, 90, 0);
+    }
+    if (uncontrolable_time <= 0 && coop_enabled())
+    {
+        // left / right changes the highlighted character
+        if (game_over_select_pos >= _first + 2)
+        {
+            var _who = game_over_select_pos - _first - 1;
+            if (global.is_dpad_left_pressed)
+            {
+                coop_char_cycle(_who, -1);
+            }
+            if (global.is_dpad_right_pressed)
+            {
+                coop_char_cycle(_who, 1);
+            }
+        }
+        // player 2 can also pick with their own d-pad or stick
+        if (variable_global_exists("coop_p2_left") && global.coop_p2_left)
+        {
+            coop_char_cycle(2, -1);
+        }
+        if (variable_global_exists("coop_p2_right") && global.coop_p2_right)
+        {
+            coop_char_cycle(2, 1);
+        }
     }
     var _rows = [];
     array_copy(_rows, 0, _difficulties, 0, _first);
@@ -85,6 +115,14 @@ function coop_menu_rows(_difficulties)
         var _shared = coop_shared_death() || game_over_select_pos == 1;
         coop_menu_text("coop_death_row", _shared ? "death: shared" : "death: revive");
         array_push(_rows, "coop_death_row");
+        var _list = coop_char_list();
+        for (var i = 1; i <= 2; i++)
+        {
+            var _info = _list[coop_char_choice(i)];
+            coop_menu_text("coop_char_row" + string(i), string(i) + "p: " + _info[0]);
+            array_push(_rows, "coop_char_row" + string(i));
+        }
+        coop_draw_previews();
     }
     return _rows;
 }
@@ -111,6 +149,10 @@ function coop_menu_desc_key()
         }
         coop_menu_text("coop_desc", _text);
     }
+    else if (game_over_select_pos > _first + 1)
+    {
+        coop_menu_text("coop_desc", "Left / right to choose.\n2nd pad picks 2p.");
+    }
     else
     {
         coop_menu_text("coop_desc", coop_shared_death() ? "Normal: one life bar.\nHard always shares it." : "Normal: back after 5s.\nHard always shares life.");
@@ -131,6 +173,17 @@ function coop_p2_pad()
     return -1;
 }
 
+// Shared life bar: player 2's face goes beside player 1's. Returns where the bar starts.
+function coop_draw_shared_face(_nep_icon, _x, _y)
+{
+    if (!coop_shared_hp())
+    {
+        return _x;
+    }
+    coop_draw_face(2, _nep_icon, _x + 26, _y, c_white);
+    return _x + 26;
+}
+
 // Player 2's hearts, one row above player 1's.
 function coop_draw_p2_hud(_vx, _vy2)
 {
@@ -144,7 +197,7 @@ function coop_draw_p2_hud(_vx, _vy2)
         return;
     }
     var _p = instance_find(o_coop_p2, 0);
-    var _tint = make_colour_rgb(150, 255, 170);
+    var _tint = c_white;
     var _ax = _vx + 14;
     var _ay = _vy2 - 37;
     var _icon = s_gui_nep_icon;
@@ -156,7 +209,8 @@ function coop_draw_p2_hud(_vx, _vy2)
     {
         _icon = s_gui_nep_icon_down;
     }
-    draw_sprite_ext(_icon, 0, _ax, _ay, 1, 1, 0, _tint, 1);
+    coop_draw_face(2, _icon, _ax, _ay, _tint);
+    draw_sprite(s_gui_hp_text, 0, _ax + 16, _ay - 5);
     _ax += 18;
     _ay += 3;
     var _pos = 1;
@@ -504,4 +558,222 @@ function coop_dismiss_p2_followers()
         }
         follower_right = -4;
     }
+}
+
+// ---- Phase 8: character select ----
+// [menu name, flying sprite, shooting sprite, projectile, face icon, slash colour]
+function coop_char_list()
+{
+    return [
+        ["neptune", s_neptune_A_center, s_neptune_A_center, -1, -1, c_white],
+        ["purple heart", s_purpleheart, s_purpleheart, s_purpleheart_projectile, s_purpleheart_icon, 16738451],
+        ["purple sister", s_purplesister, s_purplesister_shot, s_purplesister_projectile, s_purplesister_icon, 16752892],
+        ["black heart", s_blackheart, s_blackheart, s_blackheart_projectile, s_blackheart_icon, 14777718],
+        ["black sister", s_blacksister, s_blacksister_shot, s_blacksister_projectile, s_blacksister_icon, 9257023],
+        ["white heart", s_whiteheart, s_whiteheart_shot, s_whiteheart_projectile, s_whiteheart_icon, 16774577],
+        ["green heart", s_greenheart, s_greenheart_shot, s_greenheart_projectile, s_greenheart_icon, 10669362],
+        ["iris heart", s_irisheart, s_irisheart, s_irisheart_projectile, s_irisheart_icon, 16733018],
+        ["yellow heart", s_yellowheart, s_yellowheart_shot, s_yellowheart_projectile, s_yellowheart_icon, 7662847],
+        ["ram", s_ram, s_ram_shot, s_ram_projectile, s_whitesister_icon, 16774577],
+        ["rom", s_rom, s_rom_shot, s_rom_projectile, s_whitesister_icon, 16373247]
+    ];
+}
+
+function coop_char_choice(_player)
+{
+    if (!variable_global_exists("coop_chars"))
+    {
+        global.coop_chars = [0, 0];
+    }
+    return global.coop_chars[_player - 1];
+}
+
+// The character in use: always Neptune while co-op is off.
+function coop_char(_player)
+{
+    return coop_enabled() ? coop_char_choice(_player) : 0;
+}
+
+function coop_char_cycle(_player, _step)
+{
+    var _count = array_length(coop_char_list());
+    var _next = (coop_char_choice(_player) + _step + _count) % _count;
+    global.coop_chars[_player - 1] = _next;
+    audio_play_sound(47, 90, 0);
+}
+
+// Swaps the look for drawing only, so hitboxes and timing stay Neptune's.
+function coop_skin_begin(_player)
+{
+    // image_index too: the goddess sprites have fewer frames than the slash,
+    // and a slash only ends when its last frame is reached
+    var _keep = [sprite_index, image_alpha, image_index, x, y, -1, 1];
+    var _c = coop_char(_player);
+    if (_c > 0)
+    {
+        var _list = coop_char_list();
+        var _info = _list[_c];
+        sprite_index = (state == 20 || shoot_cooldown > 0) ? _info[2] : _info[1];
+        if (state == 90 || state == 99)
+        {
+            image_alpha = 0.5;
+        }
+        // goddesses have no slash animation: lunge, and an arc drawn afterwards
+        if (!variable_instance_exists(id, "coop_swinging"))
+        {
+            coop_swinging = 0;
+            coop_swing = -1;
+        }
+        if (state == 20)
+        {
+            if (!coop_swinging)
+            {
+                coop_swing *= -1;
+            }
+            var _done = clamp(_keep[2] / 6, 0, 1);
+            var _reach = sin(_done * pi);
+            x += coop_swing * 5 * _reach;
+            y -= 9 * _reach;
+            _keep[5] = _done;
+            _keep[6] = _c;
+        }
+        coop_swinging = (state == 20);
+    }
+    return _keep;
+}
+
+function coop_skin_end(_keep)
+{
+    sprite_index = _keep[0];
+    image_alpha = _keep[1];
+    image_index = _keep[2];
+    if (_keep[5] >= 0)
+    {
+        var _list = coop_char_list();
+        var _info = _list[_keep[6]];
+        var _frame = min(4, floor(_keep[5] * 5));
+        // the arc sits 19 px right of the sprite's origin, so shift it back over the character
+        draw_sprite_ext(s_slash_effect, _frame, x - (19 * coop_swing), y - 14, coop_swing, 1, 0, _info[5], 1);
+    }
+    x = _keep[3];
+    y = _keep[4];
+}
+
+function coop_skin_shot(_shot, _player)
+{
+    var _c = coop_char(_player);
+    if (_c > 0)
+    {
+        var _list = coop_char_list();
+        var _info = _list[_c];
+        _shot.sprite_index = _info[3];
+    }
+}
+
+// HUD face: the goddess icon, centred where Neptune's would be.
+function coop_draw_face(_player, _nep_icon, _x, _y, _tint)
+{
+    var _c = coop_char(_player);
+    if (_c == 0)
+    {
+        draw_sprite_ext(_nep_icon, 0, _x, _y, 1, 1, 0, _tint, 1);
+        return;
+    }
+    var _list = coop_char_list();
+    var _info = _list[_c];
+    var _icon = _info[4];
+    var _cx = _x - sprite_get_xoffset(_nep_icon) + 12;
+    var _cy = _y - sprite_get_yoffset(_nep_icon) + 11;
+    if (_nep_icon == s_gui_nep_icon_down)
+    {
+        _tint = make_colour_rgb(110, 110, 110);
+    }
+    if (_icon == s_whitesister_icon)
+    {
+        // Ram and Rom share one icon with both faces: Rom is the left 18 px, Ram the rest
+        var _rom = (_info[0] == "rom");
+        var _width = _rom ? 18 : 19;
+        draw_sprite_part_ext(_icon, 0, _rom ? 0 : 18, 0, _width, sprite_get_height(_icon), _cx - floor(_width / 2), _cy - floor(sprite_get_height(_icon) / 2), 1, 1, _tint, 1);
+        return;
+    }
+    draw_sprite_ext(_icon, 0, _cx - (sprite_get_width(_icon) / 2) + sprite_get_xoffset(_icon), _cy - (sprite_get_height(_icon) / 2) + sprite_get_yoffset(_icon), 1, 1, 0, _tint, 1);
+}
+
+// The two chosen characters, either side of the title menu.
+function coop_draw_previews()
+{
+    var _list = coop_char_list();
+    draw_set_font(global.fo_topnepfont_white);
+    draw_set_halign(1);
+    draw_set_valign(1);
+    draw_set_color(16777215);
+    for (var i = 0; i < 2; i++)
+    {
+        var _info = _list[coop_char_choice(i + 1)];
+        var _x = 60 + (i * 200);
+        draw_sprite_ext(_info[1], (current_time / 150) % sprite_get_number(_info[1]), _x, 80, 1, 1, 0, c_white, 1);
+        draw_text(_x, 122, (i == 0) ? "1p" : "2p");
+    }
+}
+
+// ---- Player 2 in menus ----
+// Runs after the game has read player 1's input. Only "just pressed" flags are added,
+// and apart from Start only while a menu is open, so player 2 never steers player 1.
+function coop_menu_pad()
+{
+    global.coop_p2_left = 0;
+    global.coop_p2_right = 0;
+    var _pad = coop_p2_pad();
+    if (_pad < 0)
+    {
+        global.coop_stick = [0, 0, 0, 0];
+        return;
+    }
+    var _h = gamepad_axis_value(_pad, gp_axislh);
+    var _v = gamepad_axis_value(_pad, gp_axislv);
+    var _now = [_h < -0.5, _h > 0.5, _v < -0.5, _v > 0.5];
+    if (!variable_global_exists("coop_stick"))
+    {
+        global.coop_stick = _now;
+    }
+    var _old = global.coop_stick;
+    global.coop_stick = _now;
+    var _left = gamepad_button_check_pressed(_pad, gp_padl) || (_now[0] && !_old[0]);
+    var _right = gamepad_button_check_pressed(_pad, gp_padr) || (_now[1] && !_old[1]);
+    var _up = gamepad_button_check_pressed(_pad, gp_padu) || (_now[2] && !_old[2]);
+    var _down = gamepad_button_check_pressed(_pad, gp_padd) || (_now[3] && !_old[3]);
+    global.coop_p2_left = _left;
+    global.coop_p2_right = _right;
+
+    var _title = (room == rm_title);
+    if (!_title && !(room == rm_game && coop_enabled()))
+    {
+        return;
+    }
+    if (gamepad_button_check_pressed(_pad, gp_start))
+    {
+        global.is_start_pressed = 1;
+    }
+    var _menu = _title;
+    if (!_title)
+    {
+        _menu = (instance_exists(o_pause_manager) && o_pause_manager.active)
+            || (instance_exists(o_player) && o_player.state == 99)
+            || (instance_exists(o_gameclear_screen) && o_gameclear_screen.active);
+    }
+    if (!_menu)
+    {
+        return;
+    }
+    // on the co-op page, left / right belongs to player 2's own character
+    var _own_pick = _title && coop_enabled() && instance_exists(game_title) && game_title.choices_state == 1;
+    if (!_own_pick)
+    {
+        global.is_dpad_left_pressed = global.is_dpad_left_pressed || _left;
+        global.is_dpad_right_pressed = global.is_dpad_right_pressed || _right;
+    }
+    global.is_dpad_up_pressed = global.is_dpad_up_pressed || _up;
+    global.is_dpad_down_pressed = global.is_dpad_down_pressed || _down;
+    global.is_select_pressed = global.is_select_pressed || gamepad_button_check_pressed(_pad, gp_face1);
+    global.is_cancel_pressed = global.is_cancel_pressed || gamepad_button_check_pressed(_pad, gp_face2);
 }

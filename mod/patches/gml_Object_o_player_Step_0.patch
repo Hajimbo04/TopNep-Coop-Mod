@@ -3,3 +3,9 @@ global.hp = hp;
 @@REPLACE
 global.hp = coop_team_hp(hp);
 @@END
+@@FIND
+shoot_cooldown = shoot_cooldown_duration;
+@@REPLACE
+shoot_cooldown = shoot_cooldown_duration;
+                        coop_skin_shot(_inst, 1);
+@@END

@@ -11,7 +11,7 @@ select_num = array_length(txt);
 @@FIND
 _oy = _vyc + 7;
 @@REPLACE
-_oy = _vyc - 7;
+_oy = coop_enabled() ? (_vyc - 45) : (_vyc - 7);
 @@END
 @@FIND
 _ay += 11;
@@ -40,4 +40,9 @@ coop_menu_desc_key()
 var _my = 60;
 @@REPLACE
 var _my = 68;
+@@END
+@@FIND
+if (!global.debug_stage_select)
+@@REPLACE
+if (!global.debug_stage_select && !coop_enabled())
 @@END

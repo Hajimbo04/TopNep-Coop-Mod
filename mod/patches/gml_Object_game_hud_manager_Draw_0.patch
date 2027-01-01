@@ -41,3 +41,9 @@ _inst.place =
 _inst.coop_owner = _own;
                 _inst.place = 
 @@END
+@@FIND
+draw_sprite(_icon, 0, _ax, _ay);
+@@REPLACE
+coop_draw_face(1, _icon, _ax, _ay, 16777215);
+        _ax = coop_draw_shared_face(_icon, _ax, _ay);
+@@END
