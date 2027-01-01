@@ -24,3 +24,20 @@ else if (o_player.hp <= 4)
 @@REPLACE
 (_pos <= o_player.hp)
 @@END
+@@FIND
+var _obj = 
+@@REPLACE
+var _own = coop_next_owner();
+            var _obj = 
+@@END
+@@FINDALL
+o_player.follower
+@@REPLACE
+_own.follower
+@@END
+@@FINDALL
+_inst.place = 
+@@REPLACE
+_inst.coop_owner = _own;
+                _inst.place = 
+@@END

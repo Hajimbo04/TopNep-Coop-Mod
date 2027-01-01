@@ -1,5 +1,17 @@
-zz = global.zz_scale_point;
+if (fixed_zz)
+{
+    zz = global.zz_scale_point;
+}
 pad = coop_p2_pad();
+
+// ending: fly off beside player 1
+if (o_player.gameclear && zz >= 0 && state != 99)
+{
+    fixed_zz = 0;
+    fz = -4;
+    xx += (100 - xx) * 0.05 * dt;
+    yy -= yy * 0.05 * dt;
+}
 
 if (global.player_controlable && pad >= 0 && state == 10)
 {
@@ -50,6 +62,28 @@ if (state == 10)
         _shot.image_blend = image_blend;
         shoot_cooldown = 12;
         global.is_shoot = 1;
+        // wingmates fire along with their player
+        var _mates = [follower_right, follower_left];
+        var _sprites = [follower_right_projectile, follower_left_projectile];
+        for (var i = 0; i < 2; i++)
+        {
+            var _mate = _mates[i];
+            if (instance_exists(_mate))
+            {
+                var _slow = _mate.object_index == o_follower_ram || _mate.object_index == o_follower_rom;
+                if (!_slow || (shot_count % 2) == 0)
+                {
+                    var _extra = instance_create_layer(0, 0, "Instances", o_projectile_player);
+                    _extra.sprite_index = _sprites[i];
+                    _extra.xx = _mate.xx;
+                    _extra.yy = _mate.yy + 20;
+                    _extra.zz = _mate.zz;
+                    _mate.state = 20;
+                    _mate.state_time = 0;
+                }
+            }
+        }
+        shot_count = (shot_count + 1) % 100;
         audio_play_sound(54, 70, 0);
     }
     if (_can_act && (gamepad_button_check_pressed(pad, gp_face2) || gamepad_button_check_pressed(pad, gp_shoulderl)))
@@ -73,10 +107,10 @@ else if (state == 20 && image_index >= image_number - 1)
 
 if (state == 80)
 {
-    stun_time += dt;
+    state_time += dt;
     sprite_index = s_neptune_A_center;
     damaged_blink_time = 2;
-    if (stun_time > 45)
+    if (state_time > 45)
     {
         state = 10;
     }

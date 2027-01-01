@@ -1,0 +1,12 @@
+@@FIND
+if (o_player.follower_right == -4)
+@@REPLACE
+var _own = coop_next_owner();
+            _inst.coop_owner = _own;
+            if (_own.follower_right == -4)
+@@END
+@@FINDALL
+o_player.follower
+@@REPLACE
+_own.follower
+@@END

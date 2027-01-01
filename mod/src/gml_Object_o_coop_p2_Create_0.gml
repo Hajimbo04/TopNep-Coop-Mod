@@ -13,9 +13,16 @@ state = 10;            // 10 = normal, 20 = slashing, 80 = stunned, 99 = down
 hp_max = global.hp_max;
 hp = hp_max;
 hp_prev = hp;
-stun_time = 0;
 stun_frame = 0;
 revive_time = 0;
+stunned = 0;
+fixed_zz = 1;
+follower_right = -4;
+follower_left = -4;
+follower_right_projectile = 0;
+follower_left_projectile = 0;
+shot_count = 0;
+global.coop_turn = 0;
 if (global.difficulty == 1 || coop_shared_death())
 {
     hp = o_player.hp;

@@ -308,3 +308,124 @@ function coop_draw_revive_timers()
         draw_text(_p2.x, _p2.y - (_p2.sprite_height / 2) - 18, string(ceil(_p2.revive_time / room_speed)));
     }
 }
+
+// ---- Phase 6: camera, aim, grab, wingmates ----
+function coop_alive(_p)
+{
+    return _p.state != 90 && _p.state != 98 && _p.state != 99;
+}
+
+// Value the camera follows: midpoint of the players still standing. _which: 0 x, 1 xx, 2 yy
+function coop_mid(_which)
+{
+    var _a = instance_find(o_player, 0);
+    var _va = (_which == 0) ? _a.x : ((_which == 1) ? _a.xx : _a.yy);
+    if (!instance_exists(o_coop_p2))
+    {
+        return _va;
+    }
+    var _b = instance_find(o_coop_p2, 0);
+    var _vb = (_which == 0) ? _b.x : ((_which == 1) ? _b.xx : _b.yy);
+    if (!coop_alive(_b))
+    {
+        return _va;
+    }
+    if (!coop_alive(_a))
+    {
+        return _vb;
+    }
+    return (_va + _vb) / 2;
+}
+
+function coop_mid_x()
+{
+    return coop_mid(0);
+}
+
+function coop_mid_xx()
+{
+    return coop_mid(1);
+}
+
+function coop_mid_yy()
+{
+    return coop_mid(2);
+}
+
+// The player an enemy aims at: the nearest one still standing. Called by the enemy itself.
+function coop_target()
+{
+    var _a = instance_find(o_player, 0);
+    if (!instance_exists(o_coop_p2))
+    {
+        return _a;
+    }
+    var _b = instance_find(o_coop_p2, 0);
+    if (!coop_alive(_b))
+    {
+        return _a;
+    }
+    if (!coop_alive(_a) || point_distance(xx, yy, _b.xx, _b.yy) < point_distance(xx, yy, _a.xx, _a.yy))
+    {
+        return _b;
+    }
+    return _a;
+}
+
+function coop_aim_x()
+{
+    var _t = coop_target();
+    return _t.xx;
+}
+
+function coop_aim_y()
+{
+    var _t = coop_target();
+    return _t.yy;
+}
+
+// The boss tongue keeps its victim stunned, but never revives a downed one.
+function coop_hold(_victim)
+{
+    if (_victim.state <= 80)
+    {
+        _victim.state = 80;
+    }
+}
+
+// Wingmates take turns: player 1, then player 2.
+function coop_next_owner()
+{
+    if (!instance_exists(o_coop_p2))
+    {
+        return instance_find(o_player, 0);
+    }
+    if (!variable_global_exists("coop_turn"))
+    {
+        global.coop_turn = 0;
+    }
+    var _turn = global.coop_turn;
+    global.coop_turn = 1 - _turn;
+    if (_turn == 1)
+    {
+        return instance_find(o_coop_p2, 0);
+    }
+    return instance_find(o_player, 0);
+}
+
+function coop_dismiss_p2_followers()
+{
+    with (o_coop_p2)
+    {
+        if (instance_exists(follower_left))
+        {
+            follower_left.state = 98;
+        }
+        follower_left = -4;
+        if (instance_exists(follower_right))
+        {
+            follower_right.state = 98;
+        }
+        follower_right = -4;
+    }
+}

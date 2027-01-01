@@ -55,16 +55,17 @@ if (state <= 80 && hp < hp_prev)
         }
     }
 }
-if (state == 80 && stun_time < 0)
+if (state == 80 && !stunned)
 {
-    // just stunned by an obstacle
-    stun_time = 0;
+    // just stunned by an obstacle or grabbed by the boss
+    stunned = 1;
+    state_time = 0;
     damaged_flash_time = 3;
     damaged_flash_color = 16777215;
 }
 if (state != 80)
 {
-    stun_time = -1;
+    stunned = 0;
 }
 if (coop_shared_hp() && state != 99)
 {

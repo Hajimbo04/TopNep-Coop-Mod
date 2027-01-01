@@ -1,0 +1,10 @@
+@@FINDALL
+o_player.state = UnknownEnum.Value_80;
+@@REPLACE
+coop_hold(coop_victim);
+@@END
+@@FINDALL
+o_player.
+@@REPLACE
+coop_victim.
+@@END

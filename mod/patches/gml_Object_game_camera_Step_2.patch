@@ -1,0 +1,5 @@
+@@FIND
+var _player_x = o_player.x;
+@@REPLACE
+var _player_x = coop_mid_x();
+@@END

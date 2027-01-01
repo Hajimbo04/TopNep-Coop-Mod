@@ -1,0 +1,10 @@
+@@FINDALL
+o_player.yy
+@@REPLACE
+coop_mid_yy()
+@@END
+@@FINDALL
+o_player.xx
+@@REPLACE
+coop_mid_xx()
+@@END

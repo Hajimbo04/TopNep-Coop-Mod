@@ -7,7 +7,8 @@
 //     @@APPEND ...                 (added at the end)
 // mod\objects.txt               = new objects (name parent sprite)
 // mod\mirror.txt                = "A => B": collision events against A also fire against B
-// mod\rename.txt                = "old => new" text replaced in every game script
+// mod\rename.txt                = "old => new" text replaced in every game script,
+//                                 or only in some: "old => new @ name,name"
 // {{VERSION}} in either is replaced with the text of mod\VERSION.
 using System;
 using System.Collections.Generic;
@@ -80,18 +81,27 @@ class Build
             {
                 string[] part = line.Split(new[] { " => " }, StringSplitOptions.None);
                 int hits = 0;
+                string[] only = null;
+                int at = part[1].IndexOf(" @ ", StringComparison.Ordinal);
+                if (at >= 0)
+                {
+                    only = part[1].Substring(at + 3).Split(',');
+                    part[1] = part[1].Substring(0, at);
+                }
+                var missing = only == null ? new List<string>() : only.ToList();
                 foreach (var code in data.Code.Where(c => c.ParentEntry == null).ToList())
                 {
                     string name = code.Name.Content, source;
                     if (!sources.TryGetValue(name, out source))
                         source = Norm(new Underanalyzer.Decompiler.DecompileContext(
                             group.GlobalContext, code, data.ToolInfo.DecompilerSettings).DecompileToString());
-                    if (!source.Contains(part[0])) continue;
+                    if ((only != null && !only.Contains(name)) || !source.Contains(part[0])) continue;
+                    missing.Remove(name);
                     sources[name] = source.Replace(part[0], part[1]);
                     hits++;
                 }
-                if (hits > 0) { log.AppendLine("OK    rename  " + part[0] + " in " + hits + " scripts"); ok++; }
-                else { log.AppendLine("FAIL  rename  " + part[0] + " :: not found"); failed++; }
+                if (hits > 0 && missing.Count == 0) { log.AppendLine("OK    rename  " + part[0] + " in " + hits + " scripts"); ok++; }
+                else { log.AppendLine("FAIL  rename  " + part[0] + " :: not found " + string.Join(",", missing)); failed++; }
             }
 
             foreach (var pair in sources) group.QueueReplace(pair.Key, pair.Value);
